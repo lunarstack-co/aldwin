@@ -27,6 +27,7 @@ ORDER = [
     "vercel",
     "digitalocean",
     "supabase",
+    "floo",
     "postman",
     "newrelic",
     "huggingface",

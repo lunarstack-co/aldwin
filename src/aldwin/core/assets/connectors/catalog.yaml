@@ -117,6 +117,14 @@ entries:
     category: developer
     docs_url: https://supabase.com/docs/guides/ai-tools/mcp
     keywords: [supabase, database, postgres, backend]
+  - name: floo
+    title: Floo
+    purpose: Build and run production web apps
+    url: https://api.getfloo.com/mcp
+    auth: oauth
+    category: developer
+    docs_url: https://getfloo.com/docs/guides/mcp
+    keywords: [floo, deploy, hosting, postgres, apps]
   - name: postman
     title: Postman
     purpose: Collections, environments and API requests
