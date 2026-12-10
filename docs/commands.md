@@ -82,6 +82,7 @@ is installed. If none of these work, it says so and you can select with the mous
 | `↑` / `↓` | Navigate input history or move in slash / approval lists |
 | `Ctrl+R` | Reverse-search input history |
 | `Ctrl+C` | Clear the draft; twice on an empty prompt saves and exits |
+| `Ctrl+S` | Stash the current draft or restore the stashed draft |
 | `Ctrl+D` | Save the conversation and exit |
 
 ## Uninstall
