@@ -67,6 +67,7 @@ KEYBINDINGS_HELP: Final[tuple[tuple[str, str], ...]] = (
     ("↑ / ↓", "History, or move in slash / approval lists"),
     ("Ctrl+R", "Search input history"),
     ("Ctrl+C", "Clear draft; twice on empty prompt saves and exits"),
+    ("Ctrl+S", "Stash or restore draft"),
     ("Ctrl+D", "Save and exit"),
 )
 
