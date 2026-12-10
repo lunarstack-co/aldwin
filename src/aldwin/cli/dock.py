@@ -27,6 +27,7 @@ SHORTCUTS_PANEL: Final[tuple[tuple[str, str], ...]] = (
     ("⌃O", "expand diff"),
     ("Esc", "stop / close"),
     ("⌃C", "clear / quit"),
+     ("⌃S", "stash / restore draft"),
     ("/", "commands"),
     ("@", "skills"),
 )
