@@ -68,6 +68,8 @@ class AldwinPromptSession(PromptSession[str]):
         self._footer_kind: FooterKind = "idle"
         self._footer_left_override: str | None = None
         self._ctrl_c_at: float = 0.0
+        self._stashed_draft: str | None = None
+        self._stash_notice_handle = None
         self._shortcuts_open: bool = False
         kwargs.setdefault("reserve_space_for_menu", 0)
         # Bottom toolbar refreshes from our contextual footer.
@@ -144,6 +146,39 @@ class AldwinPromptSession(PromptSession[str]):
                 buf.insert_text("\n")
             else:
                 buf.validate_and_handle()
+
+        @kb.add("c-s")
+        def _ctrl_s(event: KeyPressEvent) -> None:
+            buf = event.current_buffer
+
+            if buf.text:
+                self._stashed_draft = buf.text
+                buf.reset()
+                self.set_footer("idle", left="draft stashed")
+
+                if self._stash_notice_handle is not None:
+                    self._stash_notice_handle.cancel()
+
+                self._stash_notice_handle = event.app.loop.call_later(
+                    2.0,
+                    lambda: (
+                        self.set_footer("idle")
+                        if self._footer_left_override == "draft stashed"
+                        else None
+                    ),
+                )
+                return
+
+            if self._stashed_draft is not None:
+                buf.text = self._stashed_draft
+                buf.cursor_position = len(self._stashed_draft)
+                self._stashed_draft = None
+
+                if self._stash_notice_handle is not None:
+                    self._stash_notice_handle.cancel()
+                    self._stash_notice_handle = None
+
+                self.set_footer("idle")
 
         @kb.add("c-c")
         def _ctrl_c(event: KeyPressEvent) -> None:

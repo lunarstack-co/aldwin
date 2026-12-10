@@ -83,3 +83,60 @@ async def test_dock_ctrl_c_clears_draft_then_eof_quits() -> None:
         with pytest.raises(EOFError):
             await asyncio.wait_for(session.prompt_async("> "), timeout=2.0)
         assert quits == [True]
+
+@pytest.mark.asyncio
+async def test_dock_ctrl_s_stashes_and_restores_draft() -> None:
+    with create_pipe_input() as pipe:
+        session = AldwinPromptSession(input=pipe, output=DummyOutput())
+        session.key_bindings = session.attach_key_bindings()
+
+        pipe.send_text("my unfinished draft")
+        pipe.send_text("\x13")  # Ctrl+S: stash
+        pipe.send_text("\x13")  # Ctrl+S: restore
+        pipe.send_text("!")     # Type after restored draft
+        pipe.send_text("\r")    # Submit
+
+        result = await asyncio.wait_for(
+            session.prompt_async("> "),
+            timeout=2.0,
+        )
+
+        assert result == "my unfinished draft!"
+
+@pytest.mark.asyncio
+async def test_dock_ctrl_s_replaces_previous_stash() -> None:
+    with create_pipe_input() as pipe:
+        session = AldwinPromptSession(input=pipe, output=DummyOutput())
+        session.key_bindings = session.attach_key_bindings()
+
+        pipe.send_text("first draft")
+        pipe.send_text("\x13")  # Stash first
+
+        pipe.send_text("second draft")
+        pipe.send_text("\x13")  # Replace stash
+
+        pipe.send_text("\x13")  # Restore second
+        pipe.send_text("\r")
+
+        result = await asyncio.wait_for(
+            session.prompt_async("> "),
+            timeout=2.0,
+        )
+
+        assert result == "second draft"
+
+@pytest.mark.asyncio
+async def test_dock_ctrl_s_empty_without_stash_does_nothing() -> None:
+    with create_pipe_input() as pipe:
+        session = AldwinPromptSession(input=pipe, output=DummyOutput())
+        session.key_bindings = session.attach_key_bindings()
+
+        pipe.send_text("\x13")
+        pipe.send_text("hello\r")
+
+        result = await asyncio.wait_for(
+            session.prompt_async("> "),
+            timeout=2.0,
+        )
+
+        assert result == "hello"
