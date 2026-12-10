@@ -84,6 +84,7 @@ async def test_dock_ctrl_c_clears_draft_then_eof_quits() -> None:
             await asyncio.wait_for(session.prompt_async("> "), timeout=2.0)
         assert quits == [True]
 
+
 @pytest.mark.asyncio
 async def test_dock_ctrl_s_stashes_and_restores_draft() -> None:
     with create_pipe_input() as pipe:
@@ -93,8 +94,8 @@ async def test_dock_ctrl_s_stashes_and_restores_draft() -> None:
         pipe.send_text("my unfinished draft")
         pipe.send_text("\x13")  # Ctrl+S: stash
         pipe.send_text("\x13")  # Ctrl+S: restore
-        pipe.send_text("!")     # Type after restored draft
-        pipe.send_text("\r")    # Submit
+        pipe.send_text("!")  # Type after restored draft
+        pipe.send_text("\r")  # Submit
 
         result = await asyncio.wait_for(
             session.prompt_async("> "),
@@ -102,6 +103,7 @@ async def test_dock_ctrl_s_stashes_and_restores_draft() -> None:
         )
 
         assert result == "my unfinished draft!"
+
 
 @pytest.mark.asyncio
 async def test_dock_ctrl_s_replaces_previous_stash() -> None:
@@ -124,6 +126,7 @@ async def test_dock_ctrl_s_replaces_previous_stash() -> None:
         )
 
         assert result == "second draft"
+
 
 @pytest.mark.asyncio
 async def test_dock_ctrl_s_empty_without_stash_does_nothing() -> None:
